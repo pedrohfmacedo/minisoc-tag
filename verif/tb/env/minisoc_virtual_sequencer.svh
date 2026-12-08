@@ -1,24 +1,18 @@
 // Abordar a parametrizável para reutilizar diferentes epescializaçoes do vips.
 class minisoc_virtual_sequencer #(
     // SPI parameters
-    parameter spi_params_pkg::spi_params_t SPI_PARAMS =
-        spi_params_pkg::SPI_PARAMS,
+    parameter spi_params_pkg::spi_params_t SPI_PARAMS = spi_params_pkg::SPI_PARAMS,
     parameter type spi_item_t = spi_item,
     // MEM parameters
-    parameter mem_params_pkg::mem_params_t MEM_PARAMS =
-        mem_params_pkg::MEM_PARAMS,
+    parameter mem_params_pkg::mem_params_t MEM_PARAMS = mem_params_pkg::MEM_PARAMS,
     parameter type mem_item_t = mem_item,
     // CLK parameters
-    parameter clk_params_pkg::clk_params_t CLK_PARAMS =
-        clk_params_pkg::CLK_PARAMS,
+    parameter clk_params_pkg::clk_params_t CLK_PARAMS = clk_params_pkg::CLK_PARAMS,
     parameter type clk_item_t = clk_item,
     // RST parameters
-    parameter rst_params_pkg::rst_params_t RST_PARAMS =
-        rst_params_pkg::RST_PARAMS,
+    parameter rst_params_pkg::rst_params_t RST_PARAMS = rst_params_pkg::RST_PARAMS,
     parameter type rst_item_t = rst_item
-
 ) extends uvm_sequencer;
-
     `uvm_component_param_utils(
         minisoc_virtual_sequencer #(
             SPI_PARAMS, spi_item_t,
@@ -27,7 +21,6 @@ class minisoc_virtual_sequencer #(
             RST_PARAMS, rst_item_t
         )
     )
-
     // Sequencer types
     typedef spi_sequencer #(
         .SPI_PARAMS(SPI_PARAMS),

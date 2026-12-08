@@ -1,5 +1,4 @@
 class minisoc_env extends uvm_env;
-
   `uvm_component_utils(minisoc_env)
 
   minisoc_env_cfg cfg;
@@ -38,6 +37,7 @@ class minisoc_env extends uvm_env;
   //   clk_agt.clk_mon.ap.connect(clk_cov.analysis_export);
   // endfunction
 
+  // Sequencer connects no env
   function void connect_phase(uvm_phase phase);
     super.connect_phase(phase);
     vseqr.clk_sqr = clk_agt.clk_seqr;

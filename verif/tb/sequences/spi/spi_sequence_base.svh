@@ -1,6 +1,5 @@
 
 class spi_sequence_base extends uvm_sequence #(spi_item);
-
   `uvm_object_utils(spi_sequence_base)
 
   // Constructor
@@ -16,11 +15,8 @@ class spi_sequence_base extends uvm_sequence #(spi_item);
   );
 
     spi_item req;
-
     req = spi_item::type_id::create("req");
-
     start_item(req);
-
     req.is_read    = spi_item::SPI_WRITE;
     req.addr       = spi_item::spi_addr'(addr);
     req.write_data = write_data;
@@ -37,16 +33,12 @@ class spi_sequence_base extends uvm_sequence #(spi_item);
   );
 
     spi_item req;
-
     req = spi_item::type_id::create("req");
-
     start_item(req);
-
     req.is_read    = spi_item::SPI_READ;
     req.addr       = spi_item::spi_addr'(addr);
     req.write_data = 32'b0;
     req.period_ps  = period_ps;
-
     finish_item(req);
 
   endtask

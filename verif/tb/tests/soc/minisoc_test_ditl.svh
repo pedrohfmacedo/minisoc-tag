@@ -1,3 +1,16 @@
+    // Start clock
+    // Apply reset
+    // Check initial system status
+    // Write plaintext to memory
+    // Configure AES registers
+    // Enable PLL and wait for lock
+    // Transfer memory ownership to AES
+    // Start encryption
+    // Wait for AES completion
+    // Return memory ownership
+    // Read and compare ciphertext
+    // Disable PLL
+
 class minisoc_test_ditl extends minisoc_test_base;
   `uvm_component_utils(minisoc_test_ditl)
 

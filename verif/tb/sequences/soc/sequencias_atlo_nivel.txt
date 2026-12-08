@@ -1,0 +1,89 @@
+Vamos pensar em testes altos nivel para o soc, utilizando o virtual sequencer e as sequencias que temos.
+
+Pensei em primeiro 
+Vamos pensar em modos de operação diferente
+Testar todos os métodos
+1. Apenas uma vez cada operação, com entrada sabida e com saida esperada conhecida. 
+        1. MODE 000 - ECB  - minisoc_simple_ecb_sequence
+        2. MODE 001 - CBC  - minisoc_simple_cbc_sequence	
+        3. MODE 010 - PCBC - minisoc_simple_pcbc_sequence	
+        4. MODE 011 - CFB  - minisoc_simple_cfb_sequence
+        5. MODE 100 - OFB  - minisoc_simple_ofb_sequence
+        6. MODE 101 - CTR  - minisoc_simple_ctr_sequence
+
+2. Apenas uma vez cada operação, com entrada sabida e com saida esperada conhecida alterando multibloocs
+        1. MODE 000 - ECB  - minisoc_multiple_ecb_sequence
+        2. MODE 001 - CBC  - minisoc_multiple_cbc_sequence	
+        3. MODE 010 - PCBC - minisoc_multiple_pcbc_sequence	
+        4. MODE 011 - CFB  - minisoc_multiple_cfb_sequence
+        5. MODE 100 - OFB  - minisoc_multiple_ofb_sequence
+        6. MODE 101 - CTR  - minisoc_multiple_ctr_sequence
+
+3. Sequencias encadeadas conhecidas (5)
+        1. MODE 000 - ECB  - minisoc_link_ecb_sequence
+        2. MODE 001 - CBC  - minisoc_link_cbc_sequence	
+        3. MODE 010 - PCBC - minisoc_link_pcbc_sequence	
+        4. MODE 011 - CFB  - minisoc_link_cfb_sequence
+        5. MODE 100 - OFB  - minisoc_link_ofb_sequence
+        6. MODE 101 - CTR  - minisoc_link_ctr_sequence
+
+4. Sequencias aleatorias para cada modo unico
+        1. MODE 000 - ECB  - minisoc_random_ecb_sequence
+        2. MODE 001 - CBC  - minisoc_random_cbc_sequence	
+        3. MODE 010 - PCBC - minisoc_random_pcbc_sequence	
+        4. MODE 011 - CFB  - minisoc_random_cfb_sequence
+        5. MODE 100 - OFB  - minisoc_random_ofb_sequence
+        6. MODE 101 - CTR  - minisoc_random_ctr_sequence
+
+5. Sequencias aleatorias com modos aleatórios (full_random) - minisoc_stress_sequence
+
+6. Reset
+	6.1.SEQUENCIAS CONSECUTIVAS SEM RESET - minisoc_back_to_back_sequence
+	6.2.SEQUENCIAS COM RESET DURANTE PROCESSAMENTO (BUSY=1) - minisoc_reset_busy_on_sequence
+	
+7. Config
+    7.1 - Alteração da configuração entre operações. minisoc_reconfig_sequence
+	
+8. Acesso concorrente - Interação simultânea entre SPI e MEM - 	minisoc_concurrent_access_sequence
+
+
+
+
+
+==================== Simple and Pratice ========================================
+Remove sequences.
+
+CLK
+    - clk_bounded...
+    - clk_period_limits
+    - clk_random_constrained...
+RESET
+    - rst_sync_neg...
+    - rst_sync_psg
+    - rst_random...
+SPI
+    - spi_back_to_back_sequence
+
+MEM
+    - mem_corners_s
+    - mem_ditl
+
+Remove coverages
+    - Alls.
+
+Clear logical
+
+CLK
+    - OK
+RESET
+    - OK
+SPI
+    - REVIEW
+MEM
+    - OK
+    
+REVIEW  
+    ALL SEQUENCERS
+
+
+REVIEW UVM_SEQUENCER ANALYSIS STRUCTRE ETC.

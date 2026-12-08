@@ -57,11 +57,8 @@ class clk_driver extends uvm_driver #(clk_item);
     forever begin
       seq_item_port.get_next_item(req);
 
-      if (req.period_ps < cfg.min_period_ps ||
-          req.period_ps > cfg.max_period_ps ||
-          req.time_low_ps == 0 ||
-          req.time_high_ps == 0 ||
-          req.time_low_ps + req.time_high_ps != req.period_ps) begin
+      if (req.period_ps < cfg.min_period_ps || req.period_ps > cfg.max_period_ps ||
+          req.time_low_ps == 0 || req.time_high_ps == 0 || req.time_low_ps + req.time_high_ps != req.period_ps) begin
         `uvm_fatal("CLK_ITEM", "Clock item has an invalid period or duty cycle")
       end
 

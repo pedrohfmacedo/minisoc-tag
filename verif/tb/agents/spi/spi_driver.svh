@@ -1,154 +1,204 @@
-class spi_driver extends uvm_driver #(spi_item);
-  `uvm_component_utils(spi_driver)
+class spi_monitor extends uvm_monitor;
+  `uvm_component_utils(spi_monitor)
 
-  // has-a
   spi_cfg cfg;
-  virtual interface spi_if vif;
+  virtual spi_if vif;
+  uvm_analysis_port #(spi_item) ap;
 
-  // Constructor
-  function new(string name = "spi_driver", uvm_component parent = null);
+  bit pending_read;
+  spi_item::spi_addr pending_addr;
+
+  function new(string name = "spi_monitor",
+               uvm_component parent = null);
     super.new(name, parent);
+    ap = new("ap", this);
   endfunction
 
-  // Build
+  // BUILD PHASE
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
 
-    // Se a configuração não for fornecida = fatal
     if (!uvm_config_db#(spi_cfg)::get(this, "", "cfg", cfg))
-      `uvm_fatal("spi_CFG", "spi_cfg was not provided to spi_driver")
+      `uvm_fatal("SPI_CFG",
+        "spi_cfg was not provided to spi_monitor")
 
-    uvm_config_db#(virtual spi_if)::get(this, "", "vif", vif);
-    if (vif == null)
-      `uvm_fatal("spi_VIF", "spi_if was not provided to spi_driver")
-
-    // vif.spi_sclk = 1'b0;
-    // vif.spi_cs_n = 1'b1;
-    // vif.spi_mosi = 1'b0;
+    if (!uvm_config_db#(virtual spi_if)::get(this, "", "vif", vif))
+      `uvm_fatal("SPI_VIF",
+        "spi_if was not provided to spi_monitor")
   endfunction
 
-  time current_period;
-
-  // Run
+  // RUN PHASE
   task run_phase(uvm_phase phase);
-    spi_item req;
-    
-    current_period = cfg.period_ps;
-    vif.spi_sclk  = 1'b0;
-    vif.spi_cs_n  = 1'b1;
-    vif.spi_mosi  = 1'b0;
 
-    // Hold the SPI idle state for two complete SCLK periods.
-    repeat (2) #(current_period);
+    logic [39:0] mosi_frame;
+    logic [39:0] miso_frame;
+    bit complete;
+    spi_item item;
+
+    pending_read = 1'b0;
 
     forever begin
-      seq_item_port.get_next_item(req);
 
-      if (req == null)
-        `uvm_fatal("SPI_DRV", "Received null spi_item from sequencer")
+      // Capture physical SPI frame
+      capture_frame(mosi_frame, miso_frame, complete);
 
-      if (req.period_ps > 0)
-        current_period = req.period_ps;
-      else
-        current_period = cfg.period_ps;
-
-      if (req.is_read == spi_item::SPI_READ) begin // escopo para acessar enum do item
-        `uvm_info("SPI_DRV", "Executing SPI READ", UVM_LOW)
-        spi_read(req);
-      end else begin
-        `uvm_info("SPI_DRV", "Executing SPI WRITE", UVM_LOW)
-        spi_write(req);
+      // Se não recebeu 40 bits
+      if (!complete) begin 
+        pending_read = 1'b0; // Cancel read pending
+        continue; // Back to forever begin.,,,
       end
-      
-      `uvm_info("SPI_DRV", $sformatf("SPI transaction completed: %s", req.convert2string()), UVM_MEDIUM);
-      seq_item_port.item_done();
+
+      // READ REQUEST
+      if (mosi_frame[39] === 1'b1) begin
+
+        // CHECK: SPI_READ_NOP
+        if (pending_read)
+          check_read_sequence("New READ REQUEST before pending READ NOP");
+
+        pending_addr = spi_item::spi_addr'(mosi_frame[38:33]);
+        pending_read = 1'b1;
+
+        `uvm_info("SPI_MON",
+          $sformatf("READ REQUEST addr=0x%02h", pending_addr),
+          UVM_MEDIUM)
+      end
+
+      // WRITE OR NOP
+      else if (mosi_frame[39] === 1'b0) begin
+
+        // NOP FRAME
+        if (mosi_frame[38:33] == spi_item::REG_NOP) begin
+
+          if (pending_read) begin
+
+            item = spi_item::type_id::create("item");
+
+            item.is_read    = spi_item::SPI_READ;
+            item.addr       = pending_addr;
+            item.write_data = '0;
+            item.read_data  = miso_frame[31:0];
+
+            ap.write(item);
+
+            `uvm_info("SPI_MON",
+              $sformatf("READ addr=0x%02h data=0x%08h",
+                item.addr, item.read_data), UVM_MEDIUM)
+
+            pending_read = 1'b0;
+
+          end
+          else begin
+
+            // CHECK: SPI_READ_NOP
+            check_read_sequence(
+              "NOP received without pending READ REQUEST", 1'b1);
+
+          end
+        end
+
+        // NORMAL WRITE
+        else begin
+
+          // CHECK: SPI_READ_NOP
+          if (pending_read) begin
+            check_read_sequence(
+              "WRITE received before pending READ NOP");
+
+            pending_read = 1'b0;
+          end
+
+          item = spi_item::type_id::create("item");
+
+          item.is_read    = spi_item::SPI_WRITE;
+          item.addr       = spi_item::spi_addr'(mosi_frame[38:33]);
+          item.write_data = mosi_frame[31:0];
+          item.read_data  = '0;
+
+          ap.write(item);
+
+          `uvm_info("SPI_MON",
+            $sformatf("WRITE addr=0x%02h data=0x%08h",
+              item.addr, item.write_data), UVM_MEDIUM)
+        end
+      end
+
+      else begin
+        pending_read = 1'b0;
+      end
+
     end
-  endtask
-
-  task spi_write(spi_item req);
-    bit [39:0] tx_frame; // só pode ser 1 or 0
-    logic [39:0] rx_frame; // pode ser x...
-
-    tx_frame = {
-      1'b0,             // WRITE
-      req.addr,         // 6 bits
-      1'b0,             // RSV
-      req.write_data    // 32 bits
-    };
-
-    transfer_frame(tx_frame, rx_frame, current_period); 
 
   endtask
 
-  task spi_read(spi_item req);
-    bit [39:0] tx_frame;
-    logic [39:0] rx_frame;
+  // CAPTURE SPI FRAME
+  task capture_frame(
+    output logic [39:0] mosi_frame,
+    output logic [39:0] miso_frame,
+    output bit complete
+  );
 
-    // READ REQUEST
-    tx_frame = {
-      1'b1,             // READ
-      req.addr,         // 6 bits
-      1'b0,             // RSV  
-      32'b0};           // 32 bits of dummy data
+    int unsigned bit_count;
 
-    transfer_frame(tx_frame, rx_frame, current_period);
+    mosi_frame = '0;
+    miso_frame = '0;
+    complete   = 1'b0;
+    bit_count  = 0;
 
-    // NOP
-    tx_frame = {
-      1'b0,             // NOP
-      spi_item::REG_NOP,// NOP  
-      1'b0,             // RSV
-      32'b0};           // 32 bits of dummy data
+    // Wait for SPI frame start
+    @(negedge vif.spi_cs_n);
 
-    transfer_frame(tx_frame, rx_frame, current_period);
+    forever begin
 
-    req.read_data = rx_frame[31:0];
+      @(posedge vif.spi_sclk or posedge vif.spi_cs_n);
 
-      // DEBUG: Check MISO received data
-  `uvm_info("SPI_DRV",
-    $sformatf("READ addr=0x%02h, MISO=0x%08h",
-              req.addr, req.read_data),
-    UVM_LOW)
+      if (vif.spi_cs_n !== 1'b0)
+        break;
 
-  endtask
+      // SPI Mode 0: sample on rising edge
+      if (bit_count < 40) begin
+        mosi_frame[39-bit_count] = vif.spi_mosi;
+        miso_frame[39-bit_count] = vif.spi_miso;
+      end
 
-task transfer_frame(
-    input  bit [39:0] tx_frame,
-    output logic [39:0] rx_frame,
-    input time current_period
-);
+      bit_count++;
 
-    // Start
-    rx_frame = '0;
-    vif.spi_sclk = 1'b0;
-    vif.spi_cs_n = 1'b0;
-    #(current_period * 2);
-    // Transmitir o bit
-    for (int i = 39; i >= 0; i--) begin
-        vif.spi_mosi = tx_frame[i];
-        #(current_period / 2);
-        vif.spi_sclk = 1'b1;
-        #1;
-        //#(current_period -(current_period-1));
-        `uvm_info("SPI_MISO_DEBUG",
-            $sformatf("bit=%0d, CS_N=%b, MOSI=%b, MISO=%b",
-              i, vif.spi_cs_n, vif.spi_mosi, vif.spi_miso),
-                UVM_HIGH)
-        rx_frame[i] = vif.spi_miso;
-        #((current_period / 2)-1);
-        vif.spi_sclk = 1'b0;
-        #(current_period * 2);
     end
 
-    // Finaliza o frame
-    vif.spi_cs_n = 1'b1;
-    vif.spi_mosi = 1'b0;
-    vif.spi_sclk = 1'b0;
+    // CHECK: SPI_FRAME_LENGTH
+    complete = check_frame_length(bit_count);
 
-    // Mantém CS_N desativado antes do próximo frame
-     #(current_period * 2);
+  endtask
 
-endtask
+  // CHECK 1: SPI_FRAME_LENGTH
+  function bit check_frame_length(int unsigned bit_count);
+
+    if (bit_count != 40) begin
+
+      `uvm_error("SPI_FRAME_LENGTH",
+        $sformatf("Expected 40 bits, received %0d bits",
+          bit_count))
+
+      return 1'b0;
+
+    end
+
+    return 1'b1;
+
+  endfunction
+
+  // CHECK 2: SPI_READ_NOP
+  function void check_read_sequence(
+    string msg,
+    bit warning_only = 1'b0
+  );
+
+    if (warning_only)
+      `uvm_warning("SPI_READ_NOP", msg)
+    else
+      `uvm_error("SPI_READ_NOP", msg)
+
+  endfunction
+
 endclass
 
 // class spi_driver extends uvm_driver #(spi_item);

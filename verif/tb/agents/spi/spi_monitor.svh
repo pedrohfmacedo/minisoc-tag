@@ -33,6 +33,7 @@ class spi_monitor extends uvm_monitor;
     spi_item item;
     pending_read = 1'b0;
 
+  // Startar monitor cpol em paralelo e não esperar a task terminar
     fork
       monitor_cpol();
     join_none
@@ -41,9 +42,10 @@ class spi_monitor extends uvm_monitor;
       // Capture physical SPI frame
       capture_frame( mosi_frame, miso_frame, complete);
 
+      // Verifica se não recebeu os 40 bits
       if (!complete) begin
-        pending_read = 1'b0;
-        continue;
+        pending_read = 1'b0; // Cancela qualquer leitura pendente que aguardaria o nop
+        continue;           // volte parao inicio do forever
       end
 
       if (!check_reserved_bit(mosi_frame)) begin
@@ -159,7 +161,6 @@ class spi_monitor extends uvm_monitor;
 
         if (!frame_overflow)
           check_frame_overflow(bit_count);
-
         frame_overflow = 1'b1;
 
       end
@@ -272,7 +273,7 @@ class spi_monitor extends uvm_monitor;
     `uvm_error("SPI_INVALID_OPERATION", "Unknown SPI operation (RWb)")
   endfunction
 
-  // 6. SPI_CPOL
+  // 6. SPI_CPOL - verificar o estado inicial e depois observa spi_cs_n
   function void check_cpol();
     if (vif.spi_cs_n === 1'b1 && vif.spi_sclk !== 1'b0)
       `uvm_error("SPI_CPOL", "SCLK must be LOW when CS_N is inactive")
