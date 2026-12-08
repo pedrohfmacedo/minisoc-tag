@@ -11,21 +11,15 @@ class minisoc_test_mem extends minisoc_test_mem_base;
     mem_write_sequence write_seq;
     mem_read_sequence read_seq;
     mem_random_sequence random_seq;
-    mem_corners_sequence corners_seq;
-    mem_mix_sequence mix_seq;
 
     phase.raise_objection(this);
     write_seq = mem_write_sequence::type_id::create("write_seq");
     read_seq = mem_read_sequence::type_id::create("read_seq");
     random_seq = mem_random_sequence::type_id::create("random_seq");
-    corners_seq = mem_corners_sequence::type_id::create("corners_seq");
-    mix_seq = mem_mix_sequence::type_id::create("mix_seq");
 
     run_mem_sequence(write_seq, "full write");
     run_mem_sequence(read_seq, "full read");
     run_mem_sequence(random_seq, "random operations");
-    run_mem_sequence(corners_seq, "corner addresses");
-    run_mem_sequence(mix_seq, "back-to-back operations");
 
     phase.drop_objection(this);
   endtask

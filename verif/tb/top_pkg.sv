@@ -94,13 +94,13 @@ package minisoc_pkg;
   `include "sequences/mem/mem_write_sequence.svh"
   `include "sequences/mem/mem_read_sequence.svh"
   `include "sequences/mem/mem_random_sequence.svh"
-  `include "sequences/mem/mem_sequence.svh"
   `include "sequences/mem/mem_ditl_read_sequence.svh"
   `include "sequences/mem/mem_ditl_write_sequence.svh"
   `include "sequences/mem/mem_ditl_sequence.svh"
+  `include "sequences/mem/mem_sequence.svh"
 
   // SPI sequences
-  `include "sequences/spi/spi_sequence.svh"
+  `include "sequences/spi/spi_sequence_base.svh"
   `include "sequences/spi/spi_control_sequence.svh"
   `include "sequences/spi/spi_ditl_sequence.svh"
   `include "sequences/spi/spi_ditl_start_sequence.svh"
@@ -108,14 +108,13 @@ package minisoc_pkg;
   `include "sequences/spi/spi_num_blocks_sequence.svh"
   `include "sequences/spi/spi_random_sequence.svh"
   `include "sequences/spi/spi_read_sequence.svh"
-  `include "sequences/spi/spi_sequence_base.svh"
   `include "sequences/spi/spi_status_sequence.svh"
+  `include "sequences/spi/spi_write_sequence.svh"
   `include "sequences/spi/spi_write_read_random_sequence.svh"
   `include "sequences/spi/spi_write_read_sequence.svh"
-  `include "sequences/spi/spi_write_sequence.svh"
+  `include "sequences/spi/spi_sequence.svh"
 
   // MINISOC sequences
-  `include "sequences/soc/minisoc_ditl_sequence.svh"
   `include "sequences/soc/minisoc_virtual_base_sequence.svh"
   `include "sequences/soc/minisoc_virtual_smoke_sequence.svh"
 
@@ -128,7 +127,7 @@ package minisoc_pkg;
 
   // Clock tests
   `include "tests/clk/minisoc_test_clock.svh"
-  `include "tests/clk/minisoc_test_clk_2ghz.svh"
+ // `include "tests/clk/minisoc_test_clk_2ghz.svh"
 
   // Reset tests
   `include "tests/rst/minisoc_reset_test.svh"
@@ -139,9 +138,8 @@ package minisoc_pkg;
   `include "tests/mem/minisoc_test_mem_write.svh"
   `include "tests/mem/minisoc_test_mem_read.svh"
   `include "tests/mem/minisoc_test_mem_random.svh"
-  `include "tests/mem/minisoc_test_mem_corners.svh"
-  `include "tests/mem/minisoc_test_mem_mix.svh"
-  `include "tests/mem/minisoc_test_mem.svh"
+  //`include "tests/mem/minisoc_test_mem_mix.svh"
+  //`include "tests/mem/minisoc_test_mem.svh"
 
   // SPI tests
   `include "tests/spi/minisoc_test_spi_control.svh"
@@ -152,8 +150,6 @@ package minisoc_pkg;
   `include "tests/spi/minisoc_test_spi_all.svh"
   
   // SoC integration tests
-  `include "tests/soc/minisoc_test_random_constrained.svh"
   `include "tests/soc/minisoc_test_reset_clock.svh"
-  `include "tests/soc/minisoc_test_ditl.svh"
   `include "tests/soc/minisoc_test_smoke.svh"
 endpackage

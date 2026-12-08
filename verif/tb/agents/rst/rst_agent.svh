@@ -35,7 +35,7 @@ class rst_agent extends uvm_agent;
         if (cfg.is_active == UVM_ACTIVE) begin
             uvm_config_db#(virtual interface rst_if)::set(this, "rst_drv", "vif", rst_vif);
             rst_drv = rst_driver::type_id::create("rst_drv", this);
-            rst_seq = rst_sequencer::type_id::create("rst_seq", this);
+            rst_seq = rst_sequencer_t::type_id::create("rst_seq", this);
         end
     endfunction
 

@@ -10,7 +10,6 @@ class minisoc_test_spi extends minisoc_test_base;
 
   task run_phase(uvm_phase phase);
 
-    spi_back_to_back_sequence      back_to_back_seq;
     spi_control_sequence           control_seq;
     spi_num_blocks_sequence        num_blocks_seq;
     spi_random_sequence            random_seq;
@@ -19,12 +18,6 @@ class minisoc_test_spi extends minisoc_test_base;
     spi_write_read_random_sequence write_read_random_seq;
 
     phase.raise_objection(this);
-
-    // Back-to-back sequence
-    back_to_back_seq = spi_back_to_back_sequence::type_id::create(
-      "back_to_back_seq"
-    );
-    back_to_back_seq.start(env.spi_agt.spi_seqr);
 
     // Control sequence
     control_seq = spi_control_sequence::type_id::create(

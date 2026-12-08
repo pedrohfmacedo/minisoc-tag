@@ -4,6 +4,7 @@ class minisoc_test_base extends uvm_test;
     // Has-a
     minisoc_env env;
     minisoc_virtual_base_sequence vseq; // Declaração da Virtual Base Sequence
+    
     // Constructor
     function new(string name = "minisoc_test_base", uvm_component parent = null );
         super.new(name, parent);

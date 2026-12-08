@@ -35,7 +35,7 @@ class spi_item extends uvm_sequence_item;
   bit [31:0]        read_data;
   rand int unsigned period_ps = 0;
   logic reserved_bit;
-  //logic nop_reserved_bit;
+  logic nop_reserved_bit;
   logic rw_bit;
 
   // Data constraints

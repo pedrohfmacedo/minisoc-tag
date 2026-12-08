@@ -1,9 +1,7 @@
 class minisoc_test_spi_all extends minisoc_test_base;
-
   `uvm_component_utils(minisoc_test_spi_all)
 
-function new(string name = "minisoc_test_spi_all",
-               uvm_component parent = null);
+function new(string name = "minisoc_test_spi_all", uvm_component parent = null);
     super.new(name, parent);
   endfunction
 
@@ -23,12 +21,9 @@ function new(string name = "minisoc_test_spi_all",
       `uvm_fatal("SPI_WR_RD_TEST", "Falha ao configurar/resetar o DUT")
 
     rst_seq.start(env.rst_agt.rst_seq);
-
     seq = spi_status_sequence::type_id::create("seq");
     seq.start(env.spi_agt.spi_seqr);
-
     phase.drop_objection(this);
 
   endtask
-
 endclass

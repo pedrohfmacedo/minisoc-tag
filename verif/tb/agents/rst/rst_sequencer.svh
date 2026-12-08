@@ -7,7 +7,7 @@ class rst_sequencer #(
                                                .seq_item_t(seq_item_t)
                                             )
                             )
-
+                            
     // Constructor
     function new( string name = "rst_sequencer", uvm_component parent = null);
         super.new(name, parent);

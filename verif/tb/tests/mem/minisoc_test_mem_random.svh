@@ -8,7 +8,6 @@ class minisoc_test_mem_random extends minisoc_test_mem_base;
 
   task run_phase(uvm_phase phase);
     mem_random_sequence seq;
-
     phase.raise_objection(this);
     seq = mem_random_sequence::type_id::create("random_seq");
     run_mem_sequence(seq, "random test");

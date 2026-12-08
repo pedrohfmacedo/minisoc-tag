@@ -36,9 +36,7 @@ class spi_agent extends uvm_agent;
     // Se configurado na cfg como ativo
     if (cfg.is_active == UVM_ACTIVE) begin
       uvm_config_db#(spi_cfg)::set(this, "spi_drv", "cfg", cfg);
-      uvm_config_db#(virtual interface spi_if)::set(
-        this, "spi_drv", "vif", spi_vif
-      );
+      uvm_config_db#(virtual interface spi_if)::set( this, "spi_drv", "vif", spi_vif );
       spi_drv = spi_driver::type_id::create("spi_drv", this);
       // spi_seqr = spi_sequencer::type_id::create("spi_seqr", this);
       spi_seqr = spi_sequencer_t::type_id::create("spi_seqr", this);

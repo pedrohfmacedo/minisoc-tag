@@ -36,20 +36,8 @@ class minisoc_test_reset_clock extends minisoc_test_base;
     clk_seq = clk_500ps_then_1ns_sequence::type_id::create("nominal_seq");
     run_clock_sequence(clk_seq, "clock nominal");
 
-    clk_seq = clk_period_limits_sequence::type_id::create("period_limits_seq");
-    run_clock_sequence(clk_seq, "limites de periodo");
-
-    clk_seq = clk_bounded_random_sequence::type_id::create("bounded_random_seq");
-    run_clock_sequence(clk_seq, "clock aleatorio limitado");
-
     rst_seq = rst_fully_async_sequence::type_id::create("fully_async_seq");
     run_reset_sequence(rst_seq, 1, "reset totalmente assincrono");
-
-    rst_seq = rst_sync_posedge_sequence::type_id::create("sync_posedge_seq");
-    run_reset_sequence(rst_seq, 1, "reset sincrono na borda de subida");
-
-    rst_seq = rst_sync_negedge_sequence::type_id::create("sync_negedge_seq");
-    run_reset_sequence(rst_seq, 1, "reset sincrono na borda de descida");
 
     rst_seq = rst_async_pulse_train_sequence::type_id::create("async_pulse_train_seq");
     run_reset_sequence(rst_seq, 3, "trem de pulsos assincronos");

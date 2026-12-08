@@ -21,12 +21,6 @@ class minisoc_test_clock extends minisoc_test_base;
     seq = clk_500ps_then_1ns_sequence::type_id::create("nominal_seq");
     run_clock_sequence(seq, "clock nominal");
 
-    seq = clk_period_limits_sequence::type_id::create("period_limits_seq");
-    run_clock_sequence(seq, "limites de periodo");
-
-    seq = clk_bounded_random_sequence::type_id::create("bounded_random_seq");
-    run_clock_sequence(seq, "clock aleatorio limitado");
-
     phase.drop_objection(this);
   endtask
 

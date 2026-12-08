@@ -1,6 +1,4 @@
-
 class spi_random_sequence extends spi_sequence_base;
-
   `uvm_object_utils(spi_random_sequence)
 
   function new(string name = "spi_random_sequence");

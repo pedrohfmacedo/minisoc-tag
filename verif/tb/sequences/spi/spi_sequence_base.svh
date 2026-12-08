@@ -1,4 +1,3 @@
-
 class spi_sequence_base extends uvm_sequence #(spi_item);
   `uvm_object_utils(spi_sequence_base)
 

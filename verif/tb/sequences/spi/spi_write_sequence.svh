@@ -1,6 +1,4 @@
-
 class spi_write_sequence extends spi_sequence_base;
-
   `uvm_object_utils(spi_write_sequence)
 
   function new(string name = "spi_write_sequence");
@@ -33,5 +31,4 @@ class spi_write_sequence extends spi_sequence_base;
     send_write(spi_item::REG_SYSTEM_CONTROL, 32'h00000000);
 
   endtask
-
 endclass
