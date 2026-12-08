@@ -12,7 +12,6 @@ class spi_agent extends uvm_agent;
   spi_monitor spi_mon;
   spi_sequencer_t spi_seqr;
   virtual interface spi_if spi_vif;
-  spi_coverage spi_cov;
 
   // Constructor
   function new(string name = "spi_agent", uvm_component parent = null);
@@ -34,7 +33,6 @@ class spi_agent extends uvm_agent;
     uvm_config_db#(spi_cfg)::set(this, "spi_mon", "cfg", cfg);
     uvm_config_db#(virtual interface spi_if)::set(this, "spi_mon", "vif", spi_vif); //set
     spi_mon = spi_monitor::type_id::create("spi_mon", this);
-    spi_cov = spi_coverage::type_id::create("spi_cov", this);
     // Se configurado na cfg como ativo
     if (cfg.is_active == UVM_ACTIVE) begin
       uvm_config_db#(spi_cfg)::set(this, "spi_drv", "cfg", cfg);
@@ -52,7 +50,6 @@ class spi_agent extends uvm_agent;
     if (cfg.is_active == UVM_ACTIVE) begin
       spi_drv.seq_item_port.connect(spi_seqr.seq_item_export);
     end
-    spi_mon.ap.connect(spi_cov.analysis_export);
   endfunction
 
 endclass

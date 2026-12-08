@@ -17,7 +17,6 @@ package minisoc_pkg;
   // Clock agent
   `include "agents/clk/clk_cfg.svh"
   `include "agents/clk/clk_item.svh"
-  `include "agents/clk/clk_coverage.svh"
   `include "agents/clk/clk_sequencer.svh"
   `include "agents/clk/clk_driver.svh"
   `include "agents/clk/clk_monitor.svh"
@@ -29,7 +28,6 @@ package minisoc_pkg;
   `include "agents/rst/rst_sequencer.svh"
   `include "agents/rst/rst_driver.svh"
   `include "agents/rst/rst_monitor.svh"
-  `include "agents/rst/rst_coverage.svh"
   `include "agents/rst/rst_agent.svh"
 
   // Memory agent
@@ -38,8 +36,6 @@ package minisoc_pkg;
   `include "agents/mem/mem_sequencer.svh" 
   `include "agents/mem/mem_driver.svh"
   `include "agents/mem/mem_monitor.svh"
-  `include "agents/mem/mem_coverage.svh"
-  `include "agents/mem/mem_checker.svh"
   `include "agents/mem/mem_agent.sv"
 
   // SPI agent
@@ -49,7 +45,6 @@ package minisoc_pkg;
   `include "agents/spi/spi_sequencer.svh"
   `include "agents/spi/spi_driver.svh"
   `include "agents/spi/spi_monitor.svh"
-  `include "agents/spi/spi_coverage.svh"
   `include "agents/spi/spi_agent.sv"
 
   // ================================================================
@@ -87,40 +82,37 @@ package minisoc_pkg;
   `include "sequences/clk/clk_sequence.svh"
   `include "sequences/clk/clk_2ghz_sequence.svh"
   `include "sequences/clk/clk_500ps_then_1ns_sequence.svh"
-  `include "sequences/clk/clk_period_limits_sequence.svh"
-  `include "sequences/clk/clk_bounded_random_sequence.svh"
-  `include "sequences/clk/clk_random_constrained_sequence.svh"
 
   // Reset sequences
   `include "sequences/rst/rst_sequence.svh"
   `include "sequences/rst/rst_async_assert_sync_deassert_sequence.svh"
   `include "sequences/rst/rst_fully_async_sequence.svh"
-  `include "sequences/rst/rst_sync_posedge_sequence.svh"
-  `include "sequences/rst/rst_sync_negedge_sequence.svh"
   `include "sequences/rst/rst_async_pulse_train_sequence.svh"
-  `include "sequences/rst/rst_random_constrained_sequence.svh"
 
   // Memory sequences
   `include "sequences/mem/mem_sequence_base.svh"
   `include "sequences/mem/mem_write_sequence.svh"
   `include "sequences/mem/mem_read_sequence.svh"
   `include "sequences/mem/mem_random_sequence.svh"
-  `include "sequences/mem/mem_corners_sequence.svh"
-  `include "sequences/mem/mem_mix_sequence.svh"
   `include "sequences/mem/mem_sequence.svh"
+  `include "sequences/mem/mem_ditl_read_sequence.svh"
+  `include "sequences/mem/mem_ditl_write_sequence.svh"
+  `include "sequences/mem/mem_ditl_sequence.svh"
 
   // SPI sequences
-  `include "sequences/spi/spi_sequence_base.svh"
-  `include "sequences/spi/spi_back_to_back_sequence.svh"
+  `include "sequences/spi/spi_sequence.svh"
   `include "sequences/spi/spi_control_sequence.svh"
+  `include "sequences/spi/spi_ditl_sequence.svh"
+  `include "sequences/spi/spi_ditl_start_sequence.svh"
+  `include "sequences/spi/spi_ditl_status_sequence.svh"
   `include "sequences/spi/spi_num_blocks_sequence.svh"
   `include "sequences/spi/spi_random_sequence.svh"
   `include "sequences/spi/spi_read_sequence.svh"
+  `include "sequences/spi/spi_sequence_base.svh"
   `include "sequences/spi/spi_status_sequence.svh"
   `include "sequences/spi/spi_write_read_random_sequence.svh"
-  `include "sequences/spi/spi_write_sequence.svh"
   `include "sequences/spi/spi_write_read_sequence.svh"
-  `include "sequences/spi/spi_sequence.svh"
+  `include "sequences/spi/spi_write_sequence.svh"
 
   // MINISOC sequences
   `include "sequences/soc/minisoc_ditl_sequence.svh"

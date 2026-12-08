@@ -10,10 +10,8 @@ class clk_agent extends uvm_agent;
   clk_cfg cfg;
   clk_driver clk_drv;
   clk_monitor clk_mon;
-  // clk_sequencer clk_seqr;
   clk_sequencer_t clk_seqr;
   virtual interface clk_if clk_vif;
-  clk_coverage clk_cov;
 
   // Constructor
   function new(string name = "clk_agent", uvm_component parent = null);
@@ -34,15 +32,12 @@ class clk_agent extends uvm_agent;
 
     uvm_config_db#(virtual interface clk_if)::set(this, "clk_mon", "vif", clk_vif); //set
     clk_mon = clk_monitor::type_id::create("clk_mon", this);
-    clk_cov = clk_coverage::type_id::create("clk_cov", this);
+
     // Se configurado na cfg como ativo
     if (cfg.is_active == UVM_ACTIVE) begin
       uvm_config_db#(clk_cfg)::set(this, "clk_drv", "cfg", cfg);
-      uvm_config_db#(virtual interface clk_if)::set(
-        this, "clk_drv", "vif", clk_vif
-      );
+      uvm_config_db#(virtual interface clk_if)::set( this, "clk_drv", "vif", clk_vif );
       clk_drv = clk_driver::type_id::create("clk_drv", this);
-      //clk_seqr = clk_sequencer::type_id::create("clk_seqr", this);
       clk_seqr = clk_sequencer_t::type_id::create("clk_seqr", this);
     end
   endfunction
@@ -52,7 +47,6 @@ class clk_agent extends uvm_agent;
     if (cfg.is_active == UVM_ACTIVE) begin
       clk_drv.seq_item_port.connect(clk_seqr.seq_item_export);
     end
-    clk_mon.ap.connect(clk_cov.analysis_export);
   endfunction
 
 endclass

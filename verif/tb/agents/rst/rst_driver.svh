@@ -1,8 +1,7 @@
-
 class rst_driver extends uvm_driver #(rst_item);
-
     `uvm_component_utils(rst_driver)
 
+    //has-a
     virtual interface rst_if vif;
 
     // Constructor
@@ -49,5 +48,4 @@ class rst_driver extends uvm_driver #(rst_item);
         end
 
     endtask
-
 endclass

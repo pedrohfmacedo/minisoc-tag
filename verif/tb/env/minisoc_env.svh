@@ -6,11 +6,11 @@ class minisoc_env extends uvm_env;
   rst_agent       rst_agt;
   mem_agent       mem_agt;
   spi_agent       spi_agt;
+
   // add virtual
   minisoc_virtual_sequencer_t vseqr;
 
-  function new(string name = "minisoc_env",
-               uvm_component parent = null);
+  function new(string name = "minisoc_env", uvm_component parent = null);
     super.new(name, parent);
   endfunction
 

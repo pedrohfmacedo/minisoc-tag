@@ -10,9 +10,7 @@ class rst_agent extends uvm_agent;
     rst_cfg cfg;
     rst_driver rst_drv;
     rst_monitor rst_mon;
-    // rst_sequencer rst_seq;
     rst_sequencer_t rst_seq;
-    rst_coverage rst_cov;
     virtual interface rst_if rst_vif;
 
     // Construtor
@@ -33,7 +31,6 @@ class rst_agent extends uvm_agent;
 
         uvm_config_db#(virtual interface rst_if)::set(this, "rst_mon", "vif", rst_vif);
         rst_mon = rst_monitor::type_id::create("rst_mon", this);
-        rst_cov = rst_coverage::type_id::create("rst_cov", this);
         // No agente ativo, crie o driver e o sequencer.
         if (cfg.is_active == UVM_ACTIVE) begin
             uvm_config_db#(virtual interface rst_if)::set(this, "rst_drv", "vif", rst_vif);
@@ -48,8 +45,6 @@ class rst_agent extends uvm_agent;
         if (cfg.is_active == UVM_ACTIVE) begin
             rst_drv.seq_item_port.connect(rst_seq.seq_item_export);
         end
-
-        rst_mon.ap.connect(rst_cov.analysis_export);
     endfunction
 
 

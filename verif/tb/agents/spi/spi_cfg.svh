@@ -1,5 +1,4 @@
 class spi_cfg extends uvm_object;
-
   virtual interface spi_if vif;
 
   // Agent ativo ou passivo?
