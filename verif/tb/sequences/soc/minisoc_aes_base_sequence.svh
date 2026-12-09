@@ -389,4 +389,54 @@ class minisoc_aes_base_sequence extends minisoc_virtual_base_sequence;
         `uvm_info("AES_SIMPLE", $sformatf("Completed %s", test_name), UVM_LOW)
     endtask
 
+    virtual task run_repeating_ecb_known_vector(
+        int unsigned num_blocks,
+        bit [127:0] key,
+        bit [127:0] plaintext0,
+        bit [127:0] plaintext1,
+        bit [127:0] ciphertext0,
+        bit [127:0] ciphertext1
+    );
+        if (num_blocks < 2 || num_blocks > 256)
+            `uvm_fatal("AES_ECB", "num_blocks must be between 2 and 256")
+
+        `uvm_info("AES_ECB", $sformatf("Running %0d ECB blocks", num_blocks), UVM_LOW)
+
+        init_clock();
+        apply_reset();
+
+        for (int unsigned block_index = 0; block_index < num_blocks; block_index++) begin
+            if ((block_index % 2) == 0) begin
+                write_block(block_index, plaintext0);
+                check_block(block_index, plaintext0);
+            end else begin
+                write_block(block_index, plaintext1);
+                check_block(block_index, plaintext1);
+            end
+        end
+
+        configure_aes(
+            .mode(AES_ECB),
+            .decrypt(1'b0),
+            .num_blocks(num_blocks),
+            .key(key)
+        );
+
+        enable_pll();
+        wait_pll_locked();
+        transfer_memory_to_aes();
+        start_aes(AES_ECB, 1'b0);
+        wait_aes_done(num_blocks);
+        transfer_memory_to_user();
+
+        for (int unsigned block_index = 0; block_index < num_blocks; block_index++) begin
+            if ((block_index % 2) == 0)
+                check_block(block_index, ciphertext0);
+            else
+                check_block(block_index, ciphertext1);
+        end
+
+        disable_pll();
+    endtask
+
 endclass

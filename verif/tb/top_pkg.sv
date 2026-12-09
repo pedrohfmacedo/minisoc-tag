@@ -125,6 +125,8 @@ package minisoc_pkg;
   `include "sequences/soc/simple/minisoc_ecb_sequence.svh"
   `include "sequences/soc/simple/minisoc_ofb_sequence.svh"
   `include "sequences/soc/simple/minisoc_pcbc_sequence.svh"
+  `include "sequences/soc/multiple/minisoc_multiple_ecb_sequence.svh"
+  `include "sequences/soc/link/minisoc_link_ecb_sequence.svh"
 
 
 
@@ -169,5 +171,7 @@ package minisoc_pkg;
   `include "tests/soc/simple/minisoc_test_ecb.svh" 
   `include "tests/soc/simple/minisoc_test_ofb.svh"
   `include "tests/soc/simple/minisoc_test_pcbc.svh"
+  `include "tests/soc/multiple/minisoc_test_multiple_ecb.svh"
+  `include "tests/soc/link/minisoc_test_link_ecb.svh"
   
 endpackage

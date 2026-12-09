@@ -2,7 +2,7 @@
 SIM          ?= vcs
 UVM_VERSION  ?= uvm-1.2
 UVM_SEED     ?= 1
-UVM_TESTNAME ?= minisoc_test_cfb
+UVM_TESTNAME ?= minisoc_test_ecb
 VERDI        ?= verdi
 TB_DIR := $(CURDIR)
 VERDI_CMD_DIR := $(TB_DIR)/../cmd
@@ -79,7 +79,8 @@ RUN_FLAGS := \
 	+UVM_TESTNAME=$(UVM_TESTNAME) \
 	+ntb_random_seed=$(UVM_SEED) \
 	+UVM_TR_RECORD \
-	+UVM_LOG_RECORD
+	+UVM_LOG_RECORD \
+	$(RUN_EXTRA_ARGS)
 
 SIM_CDS      ?= xrun
 OUT_DIR_CDS  := $(WORKSPACE)/build/cadence
