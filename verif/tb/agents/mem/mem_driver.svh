@@ -53,6 +53,8 @@ class mem_driver extends uvm_driver #(mem_item);
       vif.mem_clk = 1'b1;
 
      #(current_period / 2);
+      if (!req.wr_en)
+        req.data = vif.mem_o_data;
       vif.mem_clk = 1'b0;
 
       seq_item_port.item_done();

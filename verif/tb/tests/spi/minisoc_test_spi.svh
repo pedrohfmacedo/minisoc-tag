@@ -1,4 +1,3 @@
-
 class minisoc_test_spi extends minisoc_test_base;
 
   `uvm_component_utils(minisoc_test_spi)

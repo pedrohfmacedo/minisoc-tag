@@ -117,6 +117,16 @@ package minisoc_pkg;
   // MINISOC sequences
   `include "sequences/soc/minisoc_virtual_base_sequence.svh"
   `include "sequences/soc/minisoc_virtual_smoke_sequence.svh"
+  `include "sequences/soc/minisoc_aes_base_sequence.svh"
+
+  `include "sequences/soc/simple/minisoc_cbc_sequence.svh"
+  `include "sequences/soc/simple/minisoc_cfb_sequence.svh"
+  `include "sequences/soc/simple/minisoc_ctr_sequence.svh"
+  `include "sequences/soc/simple/minisoc_ecb_sequence.svh"
+  `include "sequences/soc/simple/minisoc_ofb_sequence.svh"
+  `include "sequences/soc/simple/minisoc_pcbc_sequence.svh"
+
+
 
   // ================================================================
   // ===================          T E S T         ===================
@@ -152,4 +162,12 @@ package minisoc_pkg;
   // SoC integration tests
   `include "tests/soc/minisoc_test_reset_clock.svh"
   `include "tests/soc/minisoc_test_smoke.svh"
+
+  `include "tests/soc/simple/minisoc_test_cbc.svh"
+  `include "tests/soc/simple/minisoc_test_cfb.svh"
+  `include "tests/soc/simple/minisoc_test_ctr.svh"
+  `include "tests/soc/simple/minisoc_test_ecb.svh" 
+  `include "tests/soc/simple/minisoc_test_ofb.svh"
+  `include "tests/soc/simple/minisoc_test_pcbc.svh"
+  
 endpackage

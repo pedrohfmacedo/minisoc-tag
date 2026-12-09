@@ -39,7 +39,6 @@ class spi_sequence_base extends uvm_sequence #(spi_item);
     req.write_data = 32'b0;
     req.period_ps  = period_ps;
     finish_item(req);
-
   endtask
 
 endclass

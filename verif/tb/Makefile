@@ -1,9 +1,8 @@
 .DEFAULT_GOAL := help
-
 SIM          ?= vcs
 UVM_VERSION  ?= uvm-1.2
 UVM_SEED     ?= 1
-UVM_TESTNAME ?= minisoc_test_ditl
+UVM_TESTNAME ?= minisoc_test_cfb
 VERDI        ?= verdi
 TB_DIR := $(CURDIR)
 VERDI_CMD_DIR := $(TB_DIR)/../cmd

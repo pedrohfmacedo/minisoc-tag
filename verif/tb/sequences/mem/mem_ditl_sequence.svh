@@ -11,8 +11,10 @@ class mem_ditl_sequence extends mem_sequence_base;
     endfunction
 
     task body();
-
-        send(wr_en, addr, data);
+        if (wr_en)
+            send(wr_en, addr, data);
+        else
+            read(addr, data);
 
     endtask
 

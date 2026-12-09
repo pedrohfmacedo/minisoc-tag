@@ -1,4 +1,3 @@
-
 module top_tb;
 
   timeunit 1ps;
