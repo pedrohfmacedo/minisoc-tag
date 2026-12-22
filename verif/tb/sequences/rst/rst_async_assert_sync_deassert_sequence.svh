@@ -5,7 +5,7 @@ class rst_async_assert_sync_deassert_sequence extends rst_sequence;
   constraint rst_async_assert_sync_deassert_c {
     assert_mode == rst_item::RST_ASYNC;
     deassert_mode == rst_item::RST_SYNC;
-    deassert_edge == rst_item::RST_NEGEDGE;
+    deassert_edge == rst_item::RST_POSEDGE;
   }
 
   function new(string name = "rst_async_assert_sync_deassert_sequence");

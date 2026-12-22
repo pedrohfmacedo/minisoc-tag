@@ -47,7 +47,6 @@ class spi_item extends uvm_sequence_item;
       write_data inside {[32'd1:32'd256]};
     }
   }
-  
   // SPI timing constraint (maximum 25 MHz)
   constraint spi_timing_c {
     period_ps >= 40000;

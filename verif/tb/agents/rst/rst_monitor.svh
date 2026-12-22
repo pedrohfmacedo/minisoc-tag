@@ -1,6 +1,4 @@
-
 class rst_monitor extends uvm_monitor;
-
     `uvm_component_utils(rst_monitor)
 
     // Interface e porta TLM
@@ -8,24 +6,20 @@ class rst_monitor extends uvm_monitor;
     uvm_analysis_port #(rst_item) ap;
 
     // Constructor
-    function new(string name = "rst_monitor",
-                 uvm_component parent = null);
+    function new(string name = "rst_monitor", uvm_component parent = null);
         super.new(name, parent);
     endfunction
 
     // Build phase
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
-
         ap = new("ap", this);
-
         if (!uvm_config_db#(virtual interface rst_if)::get(this, "", "vif", vif))
             `uvm_fatal("RST_VIF", "rst_if was not provided to rst_monitor")
     endfunction
 
     // Run phase
     task run_phase(uvm_phase phase);
-
         rst_item item;
 
         wait (!$isunknown(vif.rst_n));
@@ -34,8 +28,7 @@ class rst_monitor extends uvm_monitor;
         ap.write(item);
 
         `uvm_info("RST_MON",
-            $sformatf("Reset inicial observado: rst_n = %0b",
-                      item.is_high),
+            $sformatf("Reset inicial observado: rst_n = %0b", item.is_high),
             UVM_MEDIUM)
 
         forever begin
@@ -62,7 +55,5 @@ class rst_monitor extends uvm_monitor;
                 UVM_MEDIUM)
 
         end
-
     endtask
-
 endclass

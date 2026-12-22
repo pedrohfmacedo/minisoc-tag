@@ -1,4 +1,3 @@
-
 class spi_monitor extends uvm_monitor;
   `uvm_component_utils(spi_monitor)
 
@@ -33,6 +32,7 @@ class spi_monitor extends uvm_monitor;
     spi_item item;
     pending_read = 1'b0;
 
+  // Startar monitor cpol em paralelo e não esperar a task terminar
     fork
       monitor_cpol();
     join_none
@@ -41,9 +41,10 @@ class spi_monitor extends uvm_monitor;
       // Capture physical SPI frame
       capture_frame( mosi_frame, miso_frame, complete);
 
+      // Verifica se não recebeu os 40 bits
       if (!complete) begin
-        pending_read = 1'b0;
-        continue;
+        pending_read = 1'b0; // Cancela qualquer leitura pendente que aguardaria o nop
+        continue;           // volte parao inicio do forever
       end
 
       if (!check_reserved_bit(mosi_frame)) begin
@@ -132,42 +133,98 @@ class spi_monitor extends uvm_monitor;
 
     int unsigned bit_count;
     bit frame_overflow;
+
     mosi_frame = '0;
     miso_frame = '0;
     complete = 1'b0;
     bit_count = 0;
     frame_overflow = 1'b0;
 
-    // Wait for CS_N assertion
+    // Wait for SPI frame start
     @(negedge vif.spi_cs_n);
 
-    // Capture while CS_N is active
-    while (vif.spi_cs_n === 1'b0) begin
-      // Wait for SPI sampling edge
-      @(vif.mon_cb);
-      if (vif.spi_cs_n === 1'b0) begin
-        // CHECK: SPI_NO_X_CONTROL
-        check_no_x_control();
-        // CHECK: SPI_FRAME_LENGTH (overflow)
-        if (bit_count >= 40) begin
-          if (!frame_overflow)
-            check_frame_overflow(bit_count);
-          frame_overflow = 1'b1;
-        end
-        else begin
-          // Sample SPI Mode 0 signals
-          mosi_frame[39-bit_count] = vif.mon_cb.spi_mosi;
-          miso_frame[39-bit_count] = vif.mon_cb.spi_miso;
-        end
-        bit_count++;
+    forever begin
+
+      // Wait for sampling edge or end of frame
+      @(posedge vif.spi_sclk or posedge vif.spi_cs_n);
+
+      // CS_N high: end of frame
+      if (vif.spi_cs_n !== 1'b0)
+        break;
+
+      // Validate control signals
+      check_no_x_control();
+
+      // Detect frame overflow
+      if (bit_count >= 40) begin
+
+        if (!frame_overflow)
+          check_frame_overflow(bit_count);
+        frame_overflow = 1'b1;
+
       end
+      else begin
+
+        // SPI Mode 0: sample on rising edge
+        mosi_frame[39-bit_count] = vif.spi_mosi;
+        miso_frame[39-bit_count] = vif.spi_miso;
+
+      end
+
+      bit_count++;
+
     end
 
-    // CHECK: SPI_FRAME_LENGTH
+    // Validate number of bits received
     if (!frame_overflow)
       complete = check_frame_length(bit_count);
 
   endtask
+
+  // task capture_frame(
+  //   output logic [39:0] mosi_frame,
+  //   output logic [39:0] miso_frame,
+  //   output bit complete
+  // );
+
+  //   int unsigned bit_count;
+  //   bit frame_overflow;
+  //   mosi_frame = '0;
+  //   miso_frame = '0;
+  //   complete = 1'b0;
+  //   bit_count = 0;
+  //   frame_overflow = 1'b0;
+
+  //   // Wait for CS_N assertion
+  //   @(negedge vif.spi_cs_n);
+
+  //   // Capture while CS_N is active
+  //   while (vif.spi_cs_n === 1'b0) begin
+  //     // Wait for SPI sampling edge
+  //     @(vif.mon_cb);
+  //     if (vif.spi_cs_n === 1'b0) begin
+  //       // CHECK: SPI_NO_X_CONTROL
+  //       check_no_x_control();
+  //       // CHECK: SPI_FRAME_LENGTH (overflow)
+  //       if (bit_count >= 40) begin
+  //         if (!frame_overflow)
+  //           check_frame_overflow(bit_count);
+  //         frame_overflow = 1'b1;
+  //       end
+  //       else begin
+  //         // Sample SPI Mode 0 signals
+  //         mosi_frame[39-bit_count] = vif.mon_cb.spi_mosi;
+  //         miso_frame[39-bit_count] = vif.mon_cb.spi_miso;
+  //       end
+  //       bit_count++;
+  //     end
+  //   end
+
+  //   // CHECK: SPI_FRAME_LENGTH
+  //   if (!frame_overflow)
+  //     complete = check_frame_length(bit_count);
+
+  // endtask
 
   // ------------------------------------------------------------
   // SPI PROTOCOL CHECKS
@@ -215,7 +272,7 @@ class spi_monitor extends uvm_monitor;
     `uvm_error("SPI_INVALID_OPERATION", "Unknown SPI operation (RWb)")
   endfunction
 
-  // 6. SPI_CPOL
+  // 6. SPI_CPOL - verificar o estado inicial e depois observa spi_cs_n
   function void check_cpol();
     if (vif.spi_cs_n === 1'b1 && vif.spi_sclk !== 1'b0)
       `uvm_error("SPI_CPOL", "SCLK must be LOW when CS_N is inactive")

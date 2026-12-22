@@ -8,7 +8,6 @@ class minisoc_test_mem_write extends minisoc_test_mem_base;
 
   task run_phase(uvm_phase phase);
     mem_write_sequence seq;
-
     phase.raise_objection(this);
     seq = mem_write_sequence::type_id::create("write_seq");
     run_mem_sequence(seq, "write test");
