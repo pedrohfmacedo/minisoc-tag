@@ -83,6 +83,91 @@ void print_debug_output(const byte* block_out) {
 // c_aes_process
 //---------------------------------------------------------------------
 extern "C" {
+    void ecbEncrypt(
+        const unsigned char* PT,
+        const unsigned char* key,
+        unsigned char* cypher
+    ) {
+        byte* result = refmod_ecbEncrypt(reinterpret_cast<byte*>(const_cast<unsigned char*>(PT)),
+                                  reinterpret_cast<byte*>(const_cast<unsigned char*>(key)));
+        if (result != nullptr)
+            for (int i = 0; i < 16; i++)
+                cypher[i] = result[i];
+    }
+
+    void cbcPcbcEncrypt(
+        const unsigned char* IV,
+        const unsigned char* PT,
+        const unsigned char* key,
+        unsigned char* cypher
+    ) {
+        byte* result = refmod_cbcPcbcEncrypt(
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(const_cast<unsigned char*>(IV))),
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(PT)),
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(key)));
+        if (result != nullptr)
+            for (int i = 0; i < 16; i++)
+                cypher[i] = result[i];
+    }
+
+    void cfbOfbCtrEncrypt(
+        const unsigned char* IV,
+        const unsigned char* PT,
+        const unsigned char* key,
+        unsigned char* cypher
+    ) {
+        byte* result = refmod_cfbOfbCtrEncrypt(
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(IV)),
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(PT)),
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(key)));
+        if (result != nullptr)
+            for (int i = 0; i < 16; i++)
+                cypher[i] = result[i];
+    }
+
+    void ecbDecrypt(
+        const unsigned char* cypher,
+        const unsigned char* key,
+        unsigned char* decrypted
+    ) {
+        byte* result = refmod_ecbDecrypt(
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(cypher)),
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(key)));
+        if (result != nullptr)
+            for (int i = 0; i < 16; i++)
+                decrypted[i] = result[i];
+    }
+
+    void cbcPcbcDecrypt(
+        const unsigned char* IV,
+        const unsigned char* cypher,
+        const unsigned char* key,
+        unsigned char* decrypted
+    ) {
+        byte* result = refmod_cbcPcbcDecrypt(
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(IV)),
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(cypher)),
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(key)));
+        if (result != nullptr)
+            for (int i = 0; i < 16; i++)
+                decrypted[i] = result[i];
+    }
+
+    void cfbOfbCtrDecrypt(
+        const unsigned char* IV,
+        const unsigned char* cypher,
+        const unsigned char* key,
+        unsigned char* decrypted
+    ) {
+        byte* result = refmod_cfbOfbCtrDecrypt(
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(IV)),
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(cypher)),
+            reinterpret_cast<byte*>(const_cast<unsigned char*>(key)));
+        if (result != nullptr)
+            for (int i = 0; i < 16; i++)
+                decrypted[i] = result[i];
+    }
+
     void c_aes_process(
         const svBitVecVal* key,      // SystemVerilog bit vector
         const svBitVecVal* iv,       // SystemVerilog bit vector
@@ -106,26 +191,26 @@ extern "C" {
         if (is_decrypt == 0) {
         // ENCRYPT
             switch (mode) {
-                case 0: result = ecbEncrypt(block_in_bytes, key_bytes); break;                 // ECB
-                case 1: result = cbcPcbcEncrypt(iv_bytes, block_in_bytes, key_bytes); break;   // CBC
-                case 2: result = cbcPcbcEncrypt(iv_bytes, block_in_bytes, key_bytes); break;   // PCBC
-                case 3: result = cfbOfbCtrEncrypt(iv_bytes, block_in_bytes, key_bytes); break; // CFB
-                case 4: result = cfbOfbCtrEncrypt(iv_bytes, block_in_bytes, key_bytes); break; // OFB
-                case 5: result = cfbOfbCtrEncrypt(iv_bytes, block_in_bytes, key_bytes); break; // CTR
-                case 6: result = cbcPcbcEncrypt(iv_bytes, block_in_bytes, key_bytes); break;   // PCBC
-                case 7: result = cfbOfbCtrEncrypt(iv_bytes, block_in_bytes, key_bytes); break; // CFB
+                case 0: result = refmod_ecbEncrypt(block_in_bytes, key_bytes); break;                 // ECB
+                case 1: result = refmod_cbcPcbcEncrypt(iv_bytes, block_in_bytes, key_bytes); break;   // CBC
+                case 2: result = refmod_cbcPcbcEncrypt(iv_bytes, block_in_bytes, key_bytes); break;   // PCBC
+                case 3: result = refmod_cfbOfbCtrEncrypt(iv_bytes, block_in_bytes, key_bytes); break; // CFB
+                case 4: result = refmod_cfbOfbCtrEncrypt(iv_bytes, block_in_bytes, key_bytes); break; // OFB
+                case 5: result = refmod_cfbOfbCtrEncrypt(iv_bytes, block_in_bytes, key_bytes); break; // CTR
+                case 6: result = refmod_cbcPcbcEncrypt(iv_bytes, block_in_bytes, key_bytes); break;   // PCBC
+                case 7: result = refmod_cfbOfbCtrEncrypt(iv_bytes, block_in_bytes, key_bytes); break; // CFB
             }
         } else {
         // DECRYPT
             switch (mode) {
-                case 0: result = ecbDecrypt(block_in_bytes, key_bytes); break;                 // ECB
-                case 1: result = cbcPcbcDecrypt(iv_bytes, block_in_bytes, key_bytes); break;   // CBC
-                case 2: result = cbcPcbcDecrypt(iv_bytes, block_in_bytes, key_bytes); break;   // PCBC
-                case 3: result = cfbOfbCtrDecrypt(iv_bytes, block_in_bytes, key_bytes); break; // CFB
-                case 4: result = cfbOfbCtrDecrypt(iv_bytes, block_in_bytes, key_bytes); break; // OFB
-                case 5: result = cfbOfbCtrDecrypt(iv_bytes, block_in_bytes, key_bytes); break; // CTR
-                case 6: result = cbcPcbcDecrypt(iv_bytes, block_in_bytes, key_bytes); break;   // PCBC
-                case 7: result = cfbOfbCtrDecrypt(iv_bytes, block_in_bytes, key_bytes); break; // CFB
+                case 0: result = refmod_ecbDecrypt(block_in_bytes, key_bytes); break;                 // ECB
+                case 1: result = refmod_cbcPcbcDecrypt(iv_bytes, block_in_bytes, key_bytes); break;   // CBC
+                case 2: result = refmod_cbcPcbcDecrypt(iv_bytes, block_in_bytes, key_bytes); break;   // PCBC
+                case 3: result = refmod_cfbOfbCtrDecrypt(iv_bytes, block_in_bytes, key_bytes); break; // CFB
+                case 4: result = refmod_cfbOfbCtrDecrypt(iv_bytes, block_in_bytes, key_bytes); break; // OFB
+                case 5: result = refmod_cfbOfbCtrDecrypt(iv_bytes, block_in_bytes, key_bytes); break; // CTR
+                case 6: result = refmod_cbcPcbcDecrypt(iv_bytes, block_in_bytes, key_bytes); break;   // PCBC
+                case 7: result = refmod_cfbOfbCtrDecrypt(iv_bytes, block_in_bytes, key_bytes); break; // CFB
             }
         }
 

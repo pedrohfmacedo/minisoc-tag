@@ -47,12 +47,19 @@ package minisoc_pkg;
   `include "agents/spi/spi_monitor.svh"
   `include "agents/spi/spi_agent.sv"
 
+  // Reference Model DPI-C interface
+  `include "refmod/aes_lib.svh"
+  // Reference Model
+  `include "refmod/minisoc_ref_mod.svh"
+
   // ================================================================
   // ===================         E N V            ===================
   // ================================================================
   // Environment
   `include "env/minisoc_env_cfg.svh"
   `include "env/minisoc_virtual_sequencer.svh"
+  `include "env/minisoc_scb.svh"
+
   typedef minisoc_virtual_sequencer #(
 
     .virtual_item_t(uvm_sequence_item),
@@ -72,7 +79,6 @@ package minisoc_pkg;
 ) minisoc_virtual_sequencer_t;
 
   `include "env/minisoc_env.svh"
-  
 
   // ================================================================
   // ===================      S E Q U E N C E     ===================

@@ -6,6 +6,8 @@ class minisoc_env extends uvm_env;
   rst_agent       rst_agt;
   mem_agent       mem_agt;
   spi_agent       spi_agt;
+  minisoc_ref_mod ref_mod; 
+  minisoc_scb scb;
 
   // add virtual
   minisoc_virtual_sequencer_t vseqr;
@@ -30,6 +32,8 @@ class minisoc_env extends uvm_env;
     mem_agt = mem_agent::type_id::create("mem_agt", this);
     spi_agt = spi_agent::type_id::create("spi_agt", this);
     vseqr = minisoc_virtual_sequencer_t::type_id::create("vseqr", this); // ad vsqr
+    ref_mod = minisoc_ref_mod::type_id::create("ref_mod", this);
+    scb = minisoc_scb::type_id::create("scb", this);
   endfunction
 
   // function void connect_phase(uvm_phase phase);
@@ -44,6 +48,13 @@ class minisoc_env extends uvm_env;
     vseqr.rst_sqr = rst_agt.rst_seq;
     vseqr.mem_sqr = mem_agt.mem_seqr;
     vseqr.spi_sqr = spi_agt.spi_seqr;
+    // Reference Model connections
+    spi_agt.spi_mon.ap.connect(ref_mod.spi_imp);
+    mem_agt.mem_mon.ap.connect(ref_mod.mem_imp);
+    rst_agt.rst_mon.ap.connect(ref_mod.rst_imp);
+    // Scoreboard connections
+    ref_mod.expected_ap.connect(scb.expected_imp);
+    mem_agt.mem_mon.ap.connect(scb.actual_imp);
   endfunction
 
 endclass

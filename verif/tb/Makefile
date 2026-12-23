@@ -2,7 +2,7 @@
 SIM          ?= vcs
 UVM_VERSION  ?= uvm-1.2
 UVM_SEED     ?= 1
-UVM_TESTNAME ?= minisoc_test_multiple_all
+UVM_TESTNAME ?= minisoc_test_simple_all
 VERDI        ?= verdi
 TB_DIR := $(CURDIR)
 VERDI_CMD_DIR := $(TB_DIR)/../cmd
@@ -64,6 +64,23 @@ PARAMS_PKG_FILES := \
 PKG_FILE := $(TB_DIR)/top_pkg.sv
 TB_TOP   := $(TB_DIR)/top_tb.sv
 
+# AES Reference Model
+REFMOD_DIR := $(TB_DIR)/refmod/cpp
+
+CRYPTOPP_PREFIX ?= $(HOME)/cryptopp_local
+
+REFMOD_CPP_FILES := \
+	$(REFMOD_DIR)/aes_dpi_wrapper.cpp \
+	$(REFMOD_DIR)/aux_aes.cpp
+
+REFMOD_CFLAGS := \
+	-std=c++11 \
+	-I$(CRYPTOPP_PREFIX)/include
+
+REFMOD_LDFLAGS := \
+	-Wl,--whole-archive,$(CRYPTOPP_PREFIX)/lib/libcryptopp.a,--no-whole-archive \
+	-pthread
+
 COMPILE_FLAGS := \
 	-full64 \
 	-sverilog \
@@ -73,6 +90,8 @@ COMPILE_FLAGS := \
 	-debug_access+all \
 	-Mdir=$(OUT_DIR)/csrc \
 	+incdir+$(TB_DIR) \
+	-CFLAGS "$(REFMOD_CFLAGS)" \
+	-LDFLAGS "$(REFMOD_LDFLAGS)" \
 	-l $(LOG_DIR)/vcs_compile.log
 
 RUN_FLAGS := \
@@ -118,6 +137,7 @@ compile:
 		$(PARAMS_PKG_FILES) \
 		$(PKG_FILE) \
 		$(TB_TOP) \
+		$(REFMOD_CPP_FILES) \
 		-top top_tb -o $(SIMV)
 run:
 	@mkdir -p $(LOG_DIR)

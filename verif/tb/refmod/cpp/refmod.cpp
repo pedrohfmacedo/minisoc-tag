@@ -1,6 +1,6 @@
 #include "aux_aes.h"
 
-extern byte *ecbEncrypt(byte *PT, byte*key)
+extern byte *refmod_ecbEncrypt(byte *PT, byte*key)
 {
 
     aux_aes ecb;
@@ -13,7 +13,7 @@ extern byte *ecbEncrypt(byte *PT, byte*key)
 }
 
 
-extern byte *cbcPcbcEncrypt(byte *IV, byte *PT, byte*key)
+extern byte *refmod_cbcPcbcEncrypt(byte *IV, byte *PT, byte*key)
 {
     byte *plain = new byte[CryptoPP::AES::BLOCKSIZE];
     
@@ -30,7 +30,7 @@ extern byte *cbcPcbcEncrypt(byte *IV, byte *PT, byte*key)
 }
 
 
-extern byte *cfbOfbCtrEncrypt(byte *IV, byte *PT, byte*key)
+extern byte *refmod_cfbOfbCtrEncrypt(byte *IV, byte *PT, byte*key)
 {
     byte *cipher = new byte[CryptoPP::AES::BLOCKSIZE];
     
@@ -47,7 +47,7 @@ extern byte *cfbOfbCtrEncrypt(byte *IV, byte *PT, byte*key)
     return cipher;
 }
 
-extern byte *ecbDecrypt(byte *C, byte*key)
+extern byte *refmod_ecbDecrypt(byte *C, byte*key)
 {
 
     aux_aes ecb;
@@ -60,7 +60,7 @@ extern byte *ecbDecrypt(byte *C, byte*key)
 }
 
 
-extern byte *cbcPcbcDecrypt(byte *IV, byte *C, byte*key)
+extern byte *refmod_cbcPcbcDecrypt(byte *IV, byte *C, byte*key)
 {
     byte *decrypted = new byte[CryptoPP::AES::BLOCKSIZE];
     
@@ -77,7 +77,7 @@ extern byte *cbcPcbcDecrypt(byte *IV, byte *C, byte*key)
     return decrypted;
 }
 
-extern byte *cfbOfbCtrDecrypt(byte *IV, byte *C, byte*key)
+extern byte *refmod_cfbOfbCtrDecrypt(byte *IV, byte *C, byte*key)
 {
     byte *decrypted = new byte[CryptoPP::AES::BLOCKSIZE];
     
@@ -92,4 +92,34 @@ extern byte *cfbOfbCtrDecrypt(byte *IV, byte *C, byte*key)
     }
 
     return decrypted;
+}
+
+extern byte *ecbEncrypt(byte *PT, byte*key)
+{
+    return refmod_ecbEncrypt(PT, key);
+}
+
+extern byte *cbcPcbcEncrypt(byte *IV, byte *PT, byte*key)
+{
+    return refmod_cbcPcbcEncrypt(IV, PT, key);
+}
+
+extern byte *cfbOfbCtrEncrypt(byte *IV, byte *PT, byte*key)
+{
+    return refmod_cfbOfbCtrEncrypt(IV, PT, key);
+}
+
+extern byte *ecbDecrypt(byte *C, byte*key)
+{
+    return refmod_ecbDecrypt(C, key);
+}
+
+extern byte *cbcPcbcDecrypt(byte *IV, byte *C, byte*key)
+{
+    return refmod_cbcPcbcDecrypt(IV, C, key);
+}
+
+extern byte *cfbOfbCtrDecrypt(byte *IV, byte *C, byte*key)
+{
+    return refmod_cfbOfbCtrDecrypt(IV, C, key);
 }

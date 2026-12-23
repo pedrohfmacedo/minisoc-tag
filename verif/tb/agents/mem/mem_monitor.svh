@@ -43,6 +43,7 @@ class mem_monitor extends uvm_monitor;
             end
             else begin
                 // Read
+                @(negedge mem_vif.mem_clk);
                 item.data = mem_vif.mem_o_data;
                 `uvm_info("MEM_MON",$sformatf( 
                     "READ: addr=%0d data=%08h", item.addr, item.data), UVM_MEDIUM)
