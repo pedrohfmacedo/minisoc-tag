@@ -53,8 +53,20 @@ class minisoc_env extends uvm_env;
     mem_agt.mem_mon.ap.connect(ref_mod.mem_imp);
     rst_agt.rst_mon.ap.connect(ref_mod.rst_imp);
     // Scoreboard connections
-    ref_mod.expected_ap.connect(scb.expected_imp);
-    mem_agt.mem_mon.ap.connect(scb.actual_imp);
+    ref_mod.expected_ap.connect(scb.expected_fifo.analysis_export);
+    mem_agt.mem_mon.ap.connect(scb.actual_fifo.analysis_export);
+
+    /*
+    // Versao 1: uvm_analysis_imp.
+    // ref_mod.expected_ap.connect(scb.expected_imp);
+    // mem_agt.mem_mon.ap.connect(scb.actual_imp);
+    //
+    // Versao 3: uvm_fifo.
+    // Os itens precisam chegar pelos write_expected/write_actual
+    // dos analysis_imp e depois ser enviados com try_put().
+    // ref_mod.expected_ap.connect(scb.expected_imp);
+    // mem_agt.mem_mon.ap.connect(scb.actual_imp);
+    */
   endfunction
 
 endclass
