@@ -70,6 +70,7 @@ module top_tb;
     .aes_block_in         (dut.u_aes.block_in_q),
     .spi_cfg_pll_enable   (dut.spi_cfg_pll_enable),
     .pll_locked           (dut.pll_locked),
+    .pll_div_sel_effective(dut.u_pll.div_sel_latched),
     .spi_cfg_mode         (dut.spi_cfg_mode),
     .spi_cfg_num_blocks   (dut.spi_cfg_num_blocks),
     .spi_cfg_start        (dut.spi_cfg_start),

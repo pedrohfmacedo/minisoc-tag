@@ -11,6 +11,7 @@ module top_cov (
   input logic [127:0] aes_block_in,
   input logic         spi_cfg_pll_enable,
   input logic         pll_locked,
+  input logic [1:0]   pll_div_sel_effective,
   input logic [2:0]   spi_cfg_mode,
   input logic [8:0]   spi_cfg_num_blocks,
   input logic         spi_cfg_start,
@@ -34,6 +35,26 @@ module top_cov (
     }
   endgroup
   cov_aes_internal_rst_cg aes_rst_cov = new();
+
+  covergroup cov_pll_div_lock_reset_cg @(posedge clk);
+    option.per_instance = 1;
+    effective_divisor: coverpoint pll_div_sel_effective {
+      bins divide_by_1 = {2'b00};
+      bins divide_by_2 = {2'b01};
+      bins divide_by_4 = {2'b10};
+      bins divide_by_8 = {2'b11};
+    }
+    pll_lock: coverpoint pll_locked {
+      bins unlocked = {1'b0};
+      bins locked = {1'b1};
+    }
+    internal_reset: coverpoint sys_rst_n {
+      bins asserted = {1'b0};
+      bins released = {1'b1};
+    }
+    divisor_lock_reset_cross: cross effective_divisor, pll_lock, internal_reset;
+  endgroup
+  cov_pll_div_lock_reset_cg pll_div_lock_reset_cov = new();
 
 // Com o sys_rst_n liberado e o AES-BUSY = 1, o AES deve estar em algum estado de processamento
   covergroup cov_aes_data_cg @(posedge sys_clk);

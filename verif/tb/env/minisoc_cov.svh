@@ -9,6 +9,7 @@ class minisoc_cov extends uvm_component;
     bit [127:0] iv;
     bit [63:0] counter;
     bit [2:0] mode;
+    bit mode_valid;
     bit decrypt;
     bit [8:0] num_blocks;
     bit [3:0] key_words_valid;
@@ -110,6 +111,32 @@ class minisoc_cov extends uvm_component;
         locked: coverpoint data[0] iff (addr == 15);
     endgroup
 
+    covergroup cov_spi_mode_status_cg with function sample(
+        bit [2:0] mode, bit [2:0] status
+    );
+        option.per_instance = 1;
+        aes_mode: coverpoint mode {
+            bins ECB = {0};
+            bins CBC = {1};
+            bins PCBC = {2};
+            bins CFB = {3};
+            bins OFB = {4};
+            bins CTR = {5};
+            bins reserved = {6, 7};
+        }
+        aes_status: coverpoint status {
+            bins idle = {3'b000};
+            bins busy = {3'b001};
+            bins done = {3'b010};
+            bins error = {3'b100};
+            bins busy_done = {3'b011};
+            bins busy_error = {3'b101};
+            bins done_error = {3'b110};
+            bins busy_done_error = {3'b111};
+        }
+        mode_status_cross: cross aes_mode, aes_status;
+    endgroup
+
     // AES: configuration reconstructed from SPI requests, not confirmed
     covergroup cov_aes_cg with function sample(
         bit [2:0] mode, bit decrypt,
@@ -134,6 +161,13 @@ class minisoc_cov extends uvm_component;
         cov_aes_num_blocks_cp: coverpoint num_blocks iff (num_valid) {
             bins count[] = {[1:256]};
         }
+        cov_aes_blocks_cross_cp: coverpoint num_blocks iff (num_valid) {
+            bins single_block = {1};
+            bins multiple_blocks = {[2:255]};
+            bins maximum_blocks = {256};
+        }
+        cov_aes_mode_blocks_cross: cross
+            cov_aes_mode_cp, cov_aes_blocks_cross_cp;
         cov_aes_key_cp: coverpoint data_class(key,128) iff (key_valid) {
             bins zero={0};
             bins ones={1}; 
@@ -170,6 +204,7 @@ class minisoc_cov extends uvm_component;
         cov_spi_cg = new();
         cov_spi_fields_cg = new();
         cov_spi_status_cg = new();
+        cov_spi_mode_status_cg = new();
         cov_rst_cg = new();
         cov_aes_cg = new();
     endfunction
@@ -184,6 +219,11 @@ class minisoc_cov extends uvm_component;
         if (item.is_read == spi_item::SPI_READ) begin
             data = item.read_data;
             cov_spi_status_cg.sample(item.addr, data);
+            if (item.addr == spi_item::REG_AES_STATUS && mode_valid)
+                cov_spi_mode_status_cg.sample(
+                    mode,
+                    {data[2], data[1], data[0]}
+                );
             return;
         end
 
@@ -237,6 +277,7 @@ class minisoc_cov extends uvm_component;
             end
             spi_item::REG_AES_CONTROL: begin
                 mode = data[4:2];
+                mode_valid = 1'b1;
                 decrypt = data[1];
                 if (data[0]) begin
                     cov_aes_cg.sample(
@@ -270,6 +311,7 @@ class minisoc_cov extends uvm_component;
         cov_rst_cg.sample(item.is_high);
 
         if (!item.is_high) begin
+            mode_valid = 1'b0;
             key_words_valid = '0;
             iv_words_valid = '0;
             counter_words_valid = '0;
