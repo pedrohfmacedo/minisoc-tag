@@ -1,0 +1,30 @@
+Pensar em comportamentos dentro de um/varios blocos de projetos, nem as sequencias temporais de eventos funcionais que ocorrem
+Sequencias temporais de eventos funcionais
+
+100 % de cobertura de códigods -> sem testar sequencias funcionais (falta de interações)
+100 % de cobertura funcional ->  falta testar comportamentso
+
+implicita e explicita x implemnation e specificaiton
+
+Vamos fazer uma mistura de cover de topdown x updown (priorizando topdown)
+
+    problemas no busy
+    Esses de botoom Up, seriam realmente para apenas podermos verificar se estão conseguindo acessar esse estado as máquinas
+    Oq quero do bottom-up
+        - Mem - Read/Write
+        - Spi - 
+        - Reset - assert/ deassert
+        - Pll - Locked, Divisor, Reset
+        - Aes - Data, Keys, Configs, Modes, is_encrypt
+        - spi - mds, cmps x status
+        -
+    Cross
+        Aes: Mode x Blocks {Always}
+
+    Top Down
+        - Reset {inicialization, Reset+operation (active), rst + idl}
+        - 
+    
+A arquitetura atual em minisoc_cov.svh mantém os três fluxos num componente, usando três analysis_imp e callbacks especializados (write_cov_spi, write_cov_mem, write_cov_rst).
+
+Para essa cobertura centralizada, eu manteria os analysis_imp. Usaria uvm_subscriber se quisesse dividir a cobertura em componentes separados por tipo de transação

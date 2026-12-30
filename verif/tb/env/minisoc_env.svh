@@ -8,6 +8,8 @@ class minisoc_env extends uvm_env;
   spi_agent       spi_agt;
   minisoc_ref_mod ref_mod; 
   minisoc_scb scb;
+  minisoc_cov cov;
+  minisoc_check check_comp;
 
   // add virtual
   minisoc_virtual_sequencer_t vseqr;
@@ -34,12 +36,9 @@ class minisoc_env extends uvm_env;
     vseqr = minisoc_virtual_sequencer_t::type_id::create("vseqr", this); // ad vsqr
     ref_mod = minisoc_ref_mod::type_id::create("ref_mod", this);
     scb = minisoc_scb::type_id::create("scb", this);
+    cov = minisoc_cov::type_id::create("cov", this);
+    check_comp = minisoc_check::type_id::create("check_comp", this);
   endfunction
-
-  // function void connect_phase(uvm_phase phase);
-  //   super.connect_phase(phase);
-  //   clk_agt.clk_mon.ap.connect(clk_cov.analysis_export);
-  // endfunction
 
   // Sequencer connects no env
   function void connect_phase(uvm_phase phase);
@@ -52,6 +51,11 @@ class minisoc_env extends uvm_env;
     spi_agt.spi_mon.ap.connect(ref_mod.spi_imp);
     mem_agt.mem_mon.ap.connect(ref_mod.mem_imp);
     rst_agt.rst_mon.ap.connect(ref_mod.rst_imp);
+    spi_agt.spi_mon.ap.connect(check_comp.spi_imp);
+    // Coverage connections
+    spi_agt.spi_mon.ap.connect(cov.spi_imp);
+    mem_agt.mem_mon.ap.connect(cov.mem_imp);
+    rst_agt.rst_mon.ap.connect(cov.rst_imp);
     // Scoreboard connections
     ref_mod.expected_ap.connect(scb.expected_fifo.analysis_export);
     mem_agt.mem_mon.ap.connect(scb.actual_fifo.analysis_export);

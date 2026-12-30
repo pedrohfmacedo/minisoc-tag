@@ -6,7 +6,7 @@ class minisoc_scb extends uvm_scoreboard;
     uvm_tlm_analysis_fifo #(mem_item) actual_fifo;
 
     // Counters
-    int unsigned matches;
+    int unsigned match_count;
     int unsigned mismatches;
 
     // Constructor
@@ -41,7 +41,7 @@ class minisoc_scb extends uvm_scoreboard;
                         exp.addr, act.addr, exp.data, act.data))
             end
             else begin
-                matches++;
+                match_count++;
                 `uvm_info("SCB", $sformatf( "PASS: addr=%0d data=%08h", act.addr, act.data), UVM_MEDIUM)
             end
 
@@ -51,7 +51,7 @@ class minisoc_scb extends uvm_scoreboard;
     // Final report
     virtual function void report_phase(uvm_phase phase);
         super.report_phase(phase);
-        `uvm_info("SCB", $sformatf( "Matches: %0d | Mismatches: %0d", matches, mismatches), UVM_LOW)
+        `uvm_info("SCB", $sformatf( "Matches: %0d | Mismatches: %0d", match_count, mismatches), UVM_LOW)
     endfunction 
 
 endclass 

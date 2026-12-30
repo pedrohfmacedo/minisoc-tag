@@ -56,11 +56,11 @@ IF_FILES := \
 	$(TB_DIR)/agents/mem/mem_if.sv \
 	$(TB_DIR)/agents/spi/spi_if.sv
 
-PARAMS_PKG_FILES := \
-    $(TB_DIR)/agents/clk/clk_params_pkg.sv \
-    $(TB_DIR)/agents/rst/rst_params_pkg.sv \
-    $(TB_DIR)/agents/mem/mem_params_pkg.sv \
-    $(TB_DIR)/agents/spi/spi_params_pkg.sv
+ASSERTION_FILES := \
+	$(TB_DIR)/top_assertions.sv
+
+TOP_COVERAGE_FILES := \
+	$(TB_DIR)/top_cov.sv
 
 PKG_FILE := $(TB_DIR)/top_pkg.sv
 TB_TOP   := $(TB_DIR)/top_tb.sv
@@ -136,7 +136,8 @@ compile:
 	cd $(OUT_DIR) && $(SIM) $(COMPILE_FLAGS) \
 		$(DUT_FILES) \
 		$(IF_FILES) \
-		$(PARAMS_PKG_FILES) \
+		$(ASSERTION_FILES) \
+		$(TOP_COVERAGE_FILES) \
 		$(PKG_FILE) \
 		$(TB_TOP) \
 		$(REFMOD_CPP_FILES) \
@@ -149,7 +150,7 @@ run:
 compile_cds:
 	@mkdir -p $(LOG_DIR_CDS)
 	@echo "[Cadence] Compiling $(UVM_TESTNAME)"
-	cd $(OUT_DIR_CDS) && $(SIM_CDS) $(COMPILE_FLAGS_CDS) $(DUT_FILES) $(IF_FILES) $(PKG_FILE) $(TB_TOP) -top top_tb -o $(SIMV_CDS)
+	cd $(OUT_DIR_CDS) && $(SIM_CDS) $(COMPILE_FLAGS_CDS) $(DUT_FILES) $(IF_FILES) $(ASSERTION_FILES) $(TOP_COVERAGE_FILES) $(PKG_FILE) $(TB_TOP) -top top_tb -o $(SIMV_CDS)
 
 run_cds:
 	@mkdir -p $(LOG_DIR_CDS)

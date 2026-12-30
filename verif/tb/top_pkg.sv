@@ -59,6 +59,8 @@ package minisoc_pkg;
   `include "env/minisoc_env_cfg.svh"
   `include "env/minisoc_virtual_sequencer.svh"
   `include "env/minisoc_scb.svh"
+  `include "env/minisoc_cov.svh"
+  `include "env/minisoc_checker.svh"
 
   typedef minisoc_virtual_sequencer #(
 

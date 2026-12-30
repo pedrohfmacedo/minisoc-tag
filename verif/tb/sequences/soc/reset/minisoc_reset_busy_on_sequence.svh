@@ -23,7 +23,7 @@ class minisoc_reset_busy_on_sequence extends minisoc_aes_base_sequence;
     }
 
     constraint c_num_blocks {
-        num_blocks inside {[1:256]};
+        num_blocks inside {[64:256]};
     }
 
     constraint c_data {
