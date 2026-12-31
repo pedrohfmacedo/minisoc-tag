@@ -1,0 +1,48 @@
+version: 1
+
+defaults:
+  timeout: 30m
+  verbosity: UVM_LOW
+  coverage_types: line+cond+fsm+tgl+branch+assert
+
+suites:
+  smoke:
+    seed_count: 1
+    tests:
+      - minisoc_test_smoke
+      - minisoc_test_reset_clock
+      - minisoc_test_ecb
+
+  directed:
+    seed_count: 1
+    tests:
+      - minisoc_test_clock
+      - minisoc_test_reset_all
+      - minisoc_test_spi_all
+      - minisoc_test_spi_write_read
+      - minisoc_test_mem_read
+      - minisoc_test_simple_all
+      - minisoc_test_multiple_all
+      - minisoc_test_link_all
+
+  random:
+    seed_count: 5
+    tests:
+      - minisoc_test_random_all
+      - minisoc_test_mem_random
+      - minisoc_test_spi
+      - minisoc_test_reset
+
+  robust:
+    seed_count: 5
+    tests:
+      - minisoc_test_back_to_back
+      - minisoc_test_reset_busy_on
+      - minisoc_test_reconfig
+      - minisoc_test_concurrent_access
+
+  extended:
+    seed_count: 5
+    tests:
+      - minisoc_test_stress
+      - minisoc_test_random_full

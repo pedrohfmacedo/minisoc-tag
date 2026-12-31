@@ -1,8 +1,6 @@
 module top_tb;
-
   timeunit 1ps;
   timeprecision 1ps;
-
   import uvm_pkg::*;
   import minisoc_pkg::*;
 
@@ -11,7 +9,6 @@ module top_tb;
   rst_if rst_vif(.clk(clk_vif.clk));
   mem_if mem_vif();
   spi_if spi_vif();
-  //spi_if spi_vif(.clk(clk_vif.clk));
 
   minisoc_env_cfg env_cfg;
 
@@ -19,13 +16,11 @@ module top_tb;
   minisoc_top dut (
     .clk         (clk_vif.clk),
     .rst_n       (rst_vif.rst_n),
-
     // SPI interface
     .spi_sclk    (spi_vif.spi_sclk),
     .spi_cs_n    (spi_vif.spi_cs_n),
     .spi_mosi    (spi_vif.spi_mosi),
     .spi_miso    (spi_vif.spi_miso),
-
     // Memory interface
     .mem_clk     (mem_vif.mem_clk),
     .mem_i_data  (mem_vif.mem_i_data),
@@ -81,43 +76,31 @@ module top_tb;
     .cmd_data             (dut.u_spi.cmd_data),
     .aes_busy_spi         (dut.aes_busy_spi),
     .spi_cs_n             (spi_vif.spi_cs_n),
-    .mem_clk              (mem_vif.mem_clk)
+    .mem_clk              (mem_vif.mem_clk),
+    .spi_read_data_mux    (dut.u_spi.read_data_mux),
+    .aes_blocks_done_sys  (dut.aes_blocks_done_sys),
+    .spi_cfg_decrypt      (dut.spi_cfg_decrypt)
   );
 
   initial begin
-
     env_cfg = minisoc_env_cfg::type_id::create("env_cfg");
-
     // Clock configuration
     env_cfg.clk_cfg_h.vif = clk_vif;
-
     // Reset configuration
     env_cfg.rst_cfg_h.vif = rst_vif;
-
     // Memory configuration
     env_cfg.mem_cfg_h.vif = mem_vif;
-
     // SPI configuration
     env_cfg.spi_cfg_h.vif = spi_vif;
 
-    uvm_config_db#(minisoc_env_cfg)::set(
-      null,
-      "uvm_test_top.env",
-      "cfg",
-      env_cfg
-    );
-
+    uvm_config_db#(minisoc_env_cfg)::set(null,"uvm_test_top.env","cfg",env_cfg);
     run_test();
-
   end
 
   initial begin
-
     // Geracao opcional de ondas: executar com +DUMP_VCD
     if ($test$plusargs("DUMP_VCD")) begin
-
       $dumpfile("minisoc.vcd");
-
       $dumpvars(
         0,
         clk_vif.clk,
@@ -129,9 +112,6 @@ module top_tb;
         spi_vif.spi_mosi,
         spi_vif.spi_miso
       );
-
     end
-
   end
-
 endmodule

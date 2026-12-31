@@ -22,7 +22,11 @@ module top_cov (
   input logic [31:0]  cmd_data,
   input logic         aes_busy_spi,
   input logic         spi_cs_n,
-  input logic         mem_clk
+  input logic         mem_clk,
+  // NOVO | Entradas adicionais para a cobertura Top-Down
+  input logic [31:0]  spi_read_data_mux,
+  input logic [8:0]   aes_blocks_done_sys,
+  input logic         spi_cfg_decrypt
 );
 
 // Bottom
@@ -130,4 +134,119 @@ module top_cov (
     !spi_cfg_mem_sel_aes    // A memória SPI não está selecionada para AES
   );
 
+  // NOVO | Top-Down via sinais. Uma propriedade por cenário.
+  // SPI e PLL usam o clock de referência, ativo mesmo antes do LOCK.
+  bit version_seen, lock_seen;
+  logic [1:0] last_divisor;
+  wire version_read = cmd_valid_sys && cmd_rwb && cmd_addr == 6'h0D &&
+                      spi_read_data_mux == 32'h0001_0100;
+
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+      version_seen <= 0;
+      lock_seen    <= 0;
+      last_divisor <= '0;
+    end else begin
+      if (version_read) version_seen <= 1;
+      if (pll_locked) begin
+        lock_seen    <= 1;
+        last_divisor <= pll_div_sel_effective;
+      end
+    end
+  end
+
+  // 1. Primeira leitura interna de VERSION após reset global.
+  cover_initialization: cover property (
+    @(posedge clk) disable iff (!rst_n)
+    version_read && !version_seen
+  );
+
+  // 2. AES em IDLE imediatamente antes da queda de rst_n.
+  localparam logic [4:0] IDLE = 5'd0;
+  cover_rst_idle: cover property (
+    @(negedge rst_n) sys_rst_n && aes_state == IDLE
+  );
+
+  // 3. Comando SPI antes do primeiro LOCK após reset.
+  cover_spi_before_lock: cover property (
+    @(posedge clk) disable iff (!rst_n)
+    cmd_valid_sys && !pll_locked && !lock_seen
+  );
+
+  // 4. Novo LOCK com divisor efetivo diferente do anterior.
+  cover_pll_reconfig: cover property (
+    @(posedge clk) disable iff (!rst_n)
+    $rose(pll_locked) && lock_seen && pll_div_sel_effective != last_divisor
+  );
+
+  // 5. Configuração inválida aceita em IDLE seguida de ERROR.
+  wire start_idle = aes_start_pulse && aes_state == IDLE;
+  wire invalid_cfg = spi_cfg_mode > 5 || spi_cfg_num_blocks == 0 ||
+                     spi_cfg_num_blocks > 256;
+
+  cover_invalid_config: cover property (
+    @(posedge sys_clk) disable iff (!sys_rst_n)
+    (start_idle && invalid_cfg) ##1 aes_error_sys
+  );
+
+  // DONE permanece alto até o próximo START. Contamos só a subida.
+  // Salvamos modo, blocos e direção no START para evitar mudanças
+  // posteriores nos registradores SPI. O bit 0 indica decrypt.
+  logic [12:0] active_cfg, previous_cfg;
+  bit done_q, previous_valid;
+  wire completed = aes_done_sys && !done_q && !aes_error_sys;
+
+  always @(posedge sys_clk or negedge sys_rst_n) begin
+    if (!sys_rst_n) begin
+      done_q         <= 0;
+      previous_valid <= 0;
+      active_cfg     <= '0;
+      previous_cfg   <= '0;
+    end else begin
+      done_q <= aes_done_sys;
+      if (start_idle && !invalid_cfg)
+        active_cfg <= {spi_cfg_mode, spi_cfg_num_blocks, spi_cfg_decrypt};
+      if (completed) begin
+        previous_cfg   <= active_cfg;
+        previous_valid <= 1;
+      end
+    end
+  end
+
+  // 6. Duas conclusões com sucesso sem reset global.
+  cover_multiple_operations: cover property (
+    @(posedge sys_clk) disable iff (!rst_n)
+    (sys_rst_n && completed) ##[1:$] (sys_rst_n && completed)
+  );
+
+  // 7. Mudou modo, número de blocos ou direção entre dois sucessos.
+  cover_reconfig: cover property (
+    @(posedge sys_clk) disable iff (!sys_rst_n)
+    completed && previous_valid && active_cfg != previous_cfg
+  );
+
+  // 8. Encrypt seguido de decrypt entre operações bem-sucedidas.
+  // Não exige a mesma chave, IV, contador ou conteúdo da RAM.
+  cover_encrypt_decrypt: cover property (
+    @(posedge sys_clk) disable iff (!sys_rst_n)
+    completed && previous_valid && !previous_cfg[0] && active_cfg[0]
+  );
+
+  // 9. Usuário entrega a RAM ao AES e recupera o controle.
+  cover_mem_ownership: cover property (
+    @(posedge clk) disable iff (!rst_n)
+    $rose(spi_cfg_mem_sel_aes) ##[1:$] $fell(spi_cfg_mem_sel_aes)
+  );
+
+  // 10 e 11. Blocos processados pelo AES. A leitura da RAM e a
+  // comparação dos resultados ficam fora destas propriedades.
+  cover_single_block: cover property (
+    @(posedge sys_clk) disable iff (!sys_rst_n)
+    completed && aes_blocks_done_sys == 1
+  );
+
+  cover_multiple_blocks: cover property (
+    @(posedge sys_clk) disable iff (!sys_rst_n)
+    completed && (aes_blocks_done_sys inside {[2:256]})
+  );
 endmodule

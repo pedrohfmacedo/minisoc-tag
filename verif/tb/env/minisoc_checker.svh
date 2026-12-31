@@ -3,7 +3,6 @@
 
 class minisoc_check extends uvm_component;
     `uvm_component_utils(minisoc_check)
-
     uvm_analysis_imp_check_spi #(spi_item, minisoc_check) spi_imp; //has-a
 
     function new(string name, uvm_component parent); // constructor
@@ -21,7 +20,6 @@ class minisoc_check extends uvm_component;
 
     // SPI WRITE CHECKER
     virtual function void check_spi_write(spi_item tr);
-
         case (tr.addr)
             // Read-only registers
             spi_item::REG_AES_STATUS,
@@ -31,14 +29,12 @@ class minisoc_check extends uvm_component;
                         "Write attempt to read-only register: %s", tr.addr.name()
                     ))
             end
-
             // NUM_BLOCKS: bits [8:0]
             spi_item::REG_NUM_BLOCKS:check_write_mask(tr, 32'h000001FF);
             // AES_CONTROL: bits [4:0]
             spi_item::REG_AES_CONTROL:check_write_mask(tr, 32'h0000001F);
             // SYSTEM_CONTROL: bits [3:0]
             spi_item::REG_SYSTEM_CONTROL: check_write_mask(tr, 32'h0000000F);
-
             // Full 32-bit registers
             spi_item::REG_KEY0,
             spi_item::REG_KEY1,
@@ -50,10 +46,8 @@ class minisoc_check extends uvm_component;
             spi_item::REG_IV3,
             spi_item::REG_COUNTER_HI,
             spi_item::REG_COUNTER_LO: ;
-
             // NOP command
             spi_item::REG_NOP: ;
-
             // Unmapped register
             default:
                 `uvm_warning("CHECK", $sformatf( "Write to unmapped address: %02h", tr.addr))
@@ -75,7 +69,6 @@ class minisoc_check extends uvm_component;
             spi_item::REG_SYSTEM_STATUS: check_read_mask(tr, 32'h00000001);
             spi_item::REG_SYSTEM_CONTROL: check_read_mask(tr, 32'h0000000F);
             spi_item::REG_NUM_BLOCKS: check_read_mask(tr, 32'h000001FF);
-
             // Full 32-bit registers
             spi_item::REG_KEY0,
             spi_item::REG_KEY1,
